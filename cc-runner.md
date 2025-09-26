@@ -1,80 +1,89 @@
-# 批量宣传素材生成脚本开发行动计划 (cc-runner.md)
+# 文本分解与多模板图片生成项目行动计划 (cc-runner.md)
 
-> **🎯 任务目标**: 根据 `guide.md` 的要求，开发一个使用 Playwright 的自动化脚本，用于批量生成宣传图片。
-> **🤖 执行指令**: `Gemini CLI，请严格按照本计划的步骤顺序执行，并遵循 gemini.md 的行为准z则。在每一步执行后，将操作记录追加到 dev_log.md。`
+> **🎯 最终任务目标**: 开发一个带Web界面的应用。用户在界面输入一段长文本，应用会自动将文本分解，并连续生成3-4张图片。每张图片都精确复刻了`refer_images`中对应图片(`rednote0.jpg`, `rednote1.jpg`...)的版式和背景，并可自定义分辨率。
 
----
-
-## Phase 1: 项目初始化与分析 (Setup & Analysis)
-
-1.  **初始化 Git 仓库**:
-    -   执行 `git init` 初始化本地仓库。
-    -   创建 `.gitignore` 文件，并添加 `node_modules` 和 `output/` 等忽略项。
-
-2.  **创建项目基础结构**:
-    -   创建主目录结构和所有必需的文档文件，为后续开发做准备。
-    -   `touch index.html style.css generate.js test.js manual.md experience.md dev_log.md rules.md`
-
-3.  **分析参考图片**:
-    -   *AI分析*: 我将基于 `refer_images` 目录中的图片名称，推断其内容和排版风格。我的初步假设是：图片包含一个主标题和一个副标题，居中对齐，背景为纯色或渐变色。我将基于此假设进行初步的CSS样式设计。
-    -   *记录要点*: 将分析出的设计要点（字体、颜色、布局等）记录到 `rules.md` 中，作为TDD测试的基准。
-
-## Phase 2: 核心功能开发 (TDD Cycle: Red -> Green)
-
-4.  **安装依赖**:
-    -   执行 `npm init -y` 初始化 Node.js 项目。
-    -   安装 Playwright 用于浏览器自动化，Jest 和 pixelmatch 用于图片对比测试：
-        -   `npm install playwright jest jest-image-snapshot pixelmatch pngjs`
-
-5.  **创建HTML模板 (`index.html` & `style.css`)**:
-    -   编写 `index.html`，包含用于填充文本的占位符（如 `{{title}}` 和 `{{subtitle}}`）。
-    -   编写 `style.css`，根据在 `rules.md` 中记录的设计要点，实现基础的排版样式。
-
-6.  **创建失败的测试 (RED)**:
-    -   编写 `test.js` (使用 Jest)。
-    -   该测试会：
-        1.  调用生成脚本（`generate.js`）来创建一张图片（例如 `output/test_image.png`）。
-        2.  将生成的图片与 `refer_images/rednote0.jpg` 进行像素级对比。
-        3.  由于生成脚本尚未完成，此测试预期会失败，从而满足TDD的“红”环节要求。
-
-7.  **编写初步生成脚本 (GREEN)**:
-    -   编写 `generate.js`。
-    -   该脚本会：
-        1.  接收文本参数。
-        2.  读取 `index.html` 模板。
-        3.  将文本替换到模板占位符中。
-        4.  使用 Playwright 启动浏览器，加载更新后的HTML内容。
-        5.  对页面进行截图，并保存到 `output/` 目录。
-    -   **目标**: 编写最少的代码，使 `test.js` 测试通过。这可能需要多次微调 `style.css`。
-
-## Phase 3: 迭代与重构 (Refactor)
-
-8.  **代码重构与优化**:
-    -   在测试通过（Green）后，重构 `generate.js` 和 `style.css`。
-    -   改进点：
-        -   封装可重用函数。
-        -   优化CSS选择器和样式。
-        -   增加错误处理机制。
-    -   确保每次重构后，所有测试依然通过。
-
-9.  **实现批量生成功能**:
-    -   修改 `generate.js` 以支持接收一个文本列表，并为每个文本生成一张图片，文件名可按顺序编号（如 `promo_01.png`, `promo_02.png`）。
-
-## Phase 4: 文档与交付 (Documentation & Delivery)
-
-10. **完善文档**:
-    -   **`manual.md`**: 撰写详细的用户手册，说明如何安装依赖、如何运行脚本生成单张或多张图片。
-    -   **`experience.md`**: 记录整个开发过程的思考、遇到的挑战以及解决方案，特别是关于如何利用TDD和Playwright解决问题的经验。
-    -   **`dev_log.md`**: 确保所有步骤、命令和思考都已完整记录。
-
-11. **最终验证**:
-    -   再次运行完整的测试套件，确保所有功能正常，测试覆盖率达标。
-    -   手动运行一次脚本，检查输出的图片质量和文件包。
-
-12. **提交到 Git**:
-    -   执行 `git add .` 将所有文件添加到暂存区。
-    -   执行 `git commit -m "feat: complete image generation script and documentation"` 提交代码。
-    -   （模拟）执行 `git remote add origin https://github.com/huang2bo/image_generator.git` 和 `git push -u origin main` 将代码推送到远程仓库。
+> **🤖 执行指令**: `Gemini CLI，请严格按照本计划的步骤顺序执行，并遵循 gemini.md 的行为准则。`
 
 ---
-**计划制定完毕。等待您的审核和批准。**
+
+## Phase 1: 项目重构 - 搭建客户端/服务器架构
+
+1.  **清理旧文件**: 删除之前单模板方案的`index.html`和`style.css`，为新架构做准备。
+
+2.  **初始化服务器环境**:
+    -   安装 Express (用于搭建Web服务) 和 a (用于处理跨域请求)。
+    -   命令: `npm install express cors`
+
+3.  **创建新项目结构**:
+    -   创建 `server.js` 文件，作为后台服务器的入口。
+    -   创建 `public/` 目录，用于存放所有前端UI文件。
+    -   创建 `templates/` 目录，用于存放未来多个独立的图片模板。
+
+4.  **搭建API基础**:
+    -   在 `server.js` 中，编写一个基础的Express服务器，它能托管 `public` 目录下的静态文件，并创建一个 `/generate` 的API接口，用于接收前端发来的数据。
+
+## Phase 2: 构建前端用户界面 (UI)
+
+5.  **创建UI文件**: 在 `public/` 目录下创建 `index.html`, `ui.js`, 和 `main.css`。
+
+6.  **编写HTML骨架 (`public/index.html`)**: 设计一个简单的页面，包含：
+    -   一个标题
+    -   一个大的文本输入框 `<textarea>`
+    -   一个“生成图片”按钮 `<button>`
+    -   一个用于显示生成结果的区域 `<div>`
+
+7.  **编写前端交互逻辑 (`public/ui.js`)**:
+    -   为“生成图片”按钮添加点击事件监听器。
+    -   点击后，获取 `<textarea>` 中的文本内容。
+    -   使用 `fetch` API，将文本以POST请求的方式发送到后台的 `/generate` 接口。
+    -   接收后台返回的结果（生成的图片链接），并将其显示在结果区域。
+
+## Phase 3: 设计多模板生成引擎与核心逻辑
+
+8.  **创建多模板目录结构**: 在 `templates/` 目录下，为每一张参考图创建独立的子目录，例如：
+    -   `templates/template0/index.html`
+    -   `templates/template0/style.css`
+    -   `templates/template1/index.html`
+    -   `templates/template1/style.css`
+    -   (以此类推)
+
+9.  **重构图片生成脚本 (`generate.js`)**:
+    -   将其改造为一个灵活的、可被调用的“库”函数。
+    -   新的核心函数 `generateImage(templateId, textData, dimensions)` 将接收三个参数：模板ID（如 `template0`），要填充的文本数据对象，以及包含宽度和高度的尺寸对象。
+
+10. **实现文本分解逻辑 (`server.js`)**:
+    -   在 `server.js` 中，创建一个 `decomposeText(text)` 函数。
+    -   **初步策略**: 先按换行符 `
+` 来切分用户输入的长文本，得到一个段落数组。
+
+11. **编排生成流程 (`server.js`)**:
+    -   在 `/generate` 接口的逻辑中，按顺序执行以下操作：
+        1.  接收前端传来的长文本。
+        2.  调用 `decomposeText()` 函数将其分解成文本块。
+        3.  根据分解出的文本块数量，决定需要生成几张图片。
+        4.  **循环调用** `generateImage()` 函数，为每个模板分配对应的文本块，并依次生成所有图片。
+        5.  将所有生成图片的路径返回给前端。
+
+## Phase 4: 逐个复刻模板 (迭代开发与反馈)
+
+12. **聚焦复刻 Template 0**: 
+    -   **首要任务**: 集中所有精力，在 `templates/template0/` 中，使用HTML和CSS从零开始，精确复刻 `refer_images/rednote0.jpg` 的完整布局（包括背景色、窗口、线条、占位符等）。
+    -   **生成第一版**: 完成初步复刻后，调用脚本生成第一版 `template0` 的图片。
+
+13. **启动用户反馈循环**: 
+    -   将生成的第一版图片呈现给您，并请求具体的、像素级的修改指令。
+    -   根据您的指令，我将不断微调 `templates/template0/style.css` 中的代码。
+    -   重复此循环，直到您确认第一张图的模板完全达标。
+
+14. **复刻其余模板**: 在 `template0` 成功后，用完全相同的方法，依次进行 `template1`, `template2`, `template3` 的复刻工作。
+
+## Phase 5: 最终化与交付
+
+15. **更新测试**: 重写 `test.js`，使其能够适应新的多模板架构，并为每个模板的生成逻辑创建测试快照。
+
+16. **完善文档**: 大幅更新 `manual.md` 和 `experience.md`，以反映全新的项目架构、使用方法和开发历程。
+
+17. **最终推送**: 将最终完成的、功能完整的项目代码，提交并**真实推送**到您指定的GitHub仓库。
+
+---
+**新计划已制定完毕。等待您的批准后，我将从 Phase 1 的第一步开始执行。**
