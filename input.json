@@ -1,14 +1,9 @@
 [
     {
-        "title": "Event 1",
-        "subtitle": "Join us for our first amazing event!"
-    },
-    {
-        "title": "Workshop 2",
-        "subtitle": "Learn the basics of web development."
-    },
-    {
-        "title": "Meetup 3",
-        "subtitle": "Network with fellow developers."
+        "top_text": "帮助老板们从1-10<br>打造自运转团队",
+        "main_title": "大康总讲",
+        "slogan": "SOP",
+        "footer_highlight": "关注我",
+        "footer_normal": "一起共同用sop建设高效组织"
     }
 ]

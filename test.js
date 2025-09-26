@@ -10,14 +10,21 @@ describe('Image Generation', () => {
         if (!fs.existsSync(outputDir)) {
             fs.mkdirSync(outputDir);
         }
-        // Clean up old test image if it exists
         if (fs.existsSync(testImagePath)) {
             await fs.promises.unlink(testImagePath);
         }
     });
 
     it('should generate an image that matches the reference snapshot', async () => {
-        const imagePath = await generateImage('Test Title', 'Test Subtitle', testImagePath);
+        const testData = {
+            top_text: "帮助老板们从1-10<br>打造自运转团队",
+            main_title: "大康总讲",
+            slogan: "SOP",
+            footer_highlight: "关注我",
+            footer_normal: "一起共同用sop建设高效组织"
+        };
+
+        const imagePath = await generateImage(testData, testImagePath);
         const image = fs.readFileSync(imagePath);
 
         expect(image).toMatchImageSnapshot();
