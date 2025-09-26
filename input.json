@@ -1,0 +1,14 @@
+[
+    {
+        "title": "Event 1",
+        "subtitle": "Join us for our first amazing event!"
+    },
+    {
+        "title": "Workshop 2",
+        "subtitle": "Learn the basics of web development."
+    },
+    {
+        "title": "Meetup 3",
+        "subtitle": "Network with fellow developers."
+    }
+]
